@@ -1,0 +1,33 @@
+services:
+  neo4j:
+    image: neo4j:5.18
+    ports: ["7474:7474", "7687:7687"]
+    environment:
+      - NEO4J_AUTH=neo4j/password123
+      - NEO4J_PLUGINS=["apoc", "graph-data-science"]
+    volumes:
+      - ./data/processed:/var/lib/neo4j/import
+
+  api:
+      image: python:3.11-slim
+      working_dir: /app
+      environment:
+        - SERPAPI_KEY=d6f7da232d74d43ba01508423ab94f0100595f4fda64eae612280d254a0fbea7
+        - NEO4J_URI=bolt://neo4j:7687
+      volumes: [".:/app"]
+      command: >
+        bash -c "pip install --no-cache-dir torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu &&
+                pip install --no-cache-dir fastapi uvicorn neo4j pandas numpy scikit-learn joblib requests torch_geometric &&
+                uvicorn api.main:app --host 0.0.0.0 --port 8000"
+      ports: ["8000:8000"]
+      depends_on: [neo4j]
+
+  ui:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes: [".:/app"]
+    command: >
+      bash -c "pip install --no-cache-dir streamlit requests pyvis &&
+               streamlit run ui/app.py --server.port 8501 --server.address 0.0.0.0"
+    ports: ["8501:8501"]
+    depends_on: [api]
