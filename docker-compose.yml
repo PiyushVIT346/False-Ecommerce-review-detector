@@ -12,7 +12,7 @@ services:
       image: python:3.11-slim
       working_dir: /app
       environment:
-        - SERPAPI_KEY=d6f7da232d74d43ba01508423ab94f0100595f4fda64eae612280d254a0fbea7
+        - SERPAPI_KEY=API_KEY
         - NEO4J_URI=bolt://neo4j:7687
       volumes: [".:/app"]
       command: >
